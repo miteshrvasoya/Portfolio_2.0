@@ -105,11 +105,11 @@ export function Hero() {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 py-16 text-center sm:px-6">
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col items-center justify-center px-4 py-10 text-center sm:px-6">
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mb-8 inline-flex items-center gap-3 rounded-full border border-line bg-surface-elevated/80 py-1 pl-1 pr-4 font-mono text-xs backdrop-blur"
+          className="mb-6 inline-flex items-center gap-3 rounded-full border border-line bg-surface-elevated/80 py-1 pl-1 pr-4 font-mono text-xs backdrop-blur"
         >
           <span className="inline-flex items-center gap-1.5 rounded-full bg-syn-green/15 px-2.5 py-1 text-syn-green">
             <span className="h-1.5 w-1.5 animate-pulse-dot rounded-full bg-syn-green" />
@@ -126,7 +126,7 @@ export function Hero() {
 
         <h1
           className="whitespace-nowrap font-mono font-extrabold leading-[0.95] tracking-[-0.05em] text-content-primary"
-          style={{ fontSize: 'clamp(2.6rem, 10.5vw, 8.5rem)' }}
+          style={{ fontSize: 'clamp(2.6rem, min(10.5vw, 14vh), 8rem)' }}
           aria-label={profile.name}
         >
           <span aria-hidden="true">{name}</span>
@@ -137,7 +137,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.2, duration: 0.6 }}
-          className="mt-7 max-w-3xl text-balance text-xl leading-snug text-content-secondary sm:text-2xl md:text-[1.7rem]"
+          className="mt-5 max-w-3xl text-balance text-xl leading-snug text-content-secondary sm:text-2xl md:text-[1.7rem]"
         >
           I build backend systems that{' '}
           <span className="relative whitespace-nowrap font-semibold text-content-primary">
@@ -162,7 +162,7 @@ export function Hero() {
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 1.45, duration: 0.6 }}
-          className="mt-10 w-full max-w-2xl"
+          className="mt-8 w-full max-w-2xl"
         >
           <InteractiveShell />
         </motion.div>
@@ -171,7 +171,7 @@ export function Hero() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 1.7 }}
-          className="mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-xs text-content-muted"
+          className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 font-mono text-xs text-content-muted"
         >
           <a href={profile.resume} download className="inline-flex items-center gap-1.5 hover:text-syn-green">
             <Download size={13} /> resume.pdf

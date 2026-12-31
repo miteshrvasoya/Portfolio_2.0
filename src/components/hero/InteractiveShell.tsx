@@ -179,7 +179,7 @@ export function InteractiveShell() {
         <span className="text-syn-red">zsh: command not found: {cmd}</span> <Muted>— try `help`</Muted>
       </span>
     );
-    setEntries((e) => [...e.slice(-6), { id: ++idRef.current, cmd, out }]);
+    setEntries((e) => [...e.slice(-20), { id: ++idRef.current, cmd, out }]);
   };
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -211,22 +211,36 @@ export function InteractiveShell() {
       className="panel w-full overflow-hidden text-left shadow-2xl shadow-syn-blue/5"
       onClick={() => inputRef.current?.focus()}
     >
-      {entries.length > 0 && (
-        <div
-          ref={logRef}
-          className="max-h-60 space-y-3 overflow-y-auto border-b border-line px-4 py-4 font-mono text-[0.78rem] leading-relaxed text-content-secondary sm:px-5 sm:text-sm"
-          aria-live="polite"
-        >
-          {entries.map((e) => (
+      {/* Fixed-height output: scrolls internally so the hero never resizes */}
+      <div
+        ref={logRef}
+        className="h-36 space-y-3 overflow-y-auto overscroll-contain border-b border-line px-4 py-3.5 font-mono text-[0.78rem] leading-relaxed text-content-secondary [scrollbar-color:rgb(var(--line))_transparent] [scrollbar-width:thin] sm:h-40 sm:px-5 sm:text-[0.85rem] [@media(max-height:820px)]:h-28"
+        aria-live="polite"
+      >
+        {entries.length === 0 ? (
+          <div className="space-y-1">
+            <div className="text-content-muted">
+              Last login: today on <span className="text-syn-blue">ttys001</span>
+            </div>
+            <div>
+              Welcome to <span className="text-content-primary">mitesh.sh</span>{' '}
+              <span className="text-content-muted">v2.7</span> — an interactive tour of my work.
+            </div>
+            <div>
+              Type <span className="text-syn-green">help</span> to list commands, or tap a suggestion below.
+            </div>
+          </div>
+        ) : (
+          entries.map((e) => (
             <div key={e.id}>
               <div className="text-content-primary">
                 <span className="text-syn-green">➜</span> <span className="text-syn-blue">~</span> {e.cmd}
               </div>
               {e.out && <div className="mt-1 whitespace-pre-wrap">{e.out}</div>}
             </div>
-          ))}
-        </div>
-      )}
+          ))
+        )}
+      </div>
 
       <label className="flex items-center gap-2 px-4 py-3.5 font-mono text-sm sm:px-5 sm:text-base">
         <span className="shrink-0 text-syn-green">➜</span>
@@ -241,7 +255,7 @@ export function InteractiveShell() {
           spellCheck={false}
           autoComplete="off"
           autoCapitalize="off"
-          className="min-w-0 flex-1 bg-transparent text-content-primary caret-syn-green placeholder:text-content-muted/70 focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent text-content-primary caret-syn-green placeholder:text-content-muted/70 focus:outline-none focus-visible:ring-0 focus-visible:ring-offset-0"
         />
         <kbd className="hidden shrink-0 rounded border border-line px-1.5 py-0.5 text-[0.65rem] text-content-muted sm:inline">
           ↵ enter

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Braces, Brain, Code2, CreditCard, Database, Gauge, Layers, Wrench } from 'lucide-react';
+import { Braces, Brain, Code2, CreditCard, Database, Gauge, Layers, Monitor } from 'lucide-react';
 import { techStack } from '../data/portfolio';
 import { fadeUp, staggerContainer } from '../utils/motion';
 import { Section, SectionHeading } from './SectionHeading';
@@ -12,7 +12,7 @@ const icons = {
   payments: CreditCard,
   observability: Gauge,
   ai: Brain,
-  tooling: Wrench,
+  frontend: Monitor,
 } as const;
 
 const tones = ['text-syn-blue', 'text-syn-green', 'text-syn-purple', 'text-syn-orange'];

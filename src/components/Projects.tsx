@@ -1,12 +1,13 @@
-import { motion } from 'framer-motion';
-import { ArrowUpRight, ChevronRight, FolderGit2, Github, MessageSquare, Sparkles } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { forwardRef, useState } from 'react';
+import { ArrowUpRight, ChevronRight, FolderGit2, Github, Lock, MessageSquare, Sparkles } from 'lucide-react';
 import { projects, type Project } from '../data/portfolio';
-import { fadeUp, staggerContainer } from '../utils/motion';
 import { Section, SectionHeading, WindowDots } from './SectionHeading';
 
 const statusStyles: Record<Project['status'], string> = {
   live: 'border-syn-green/40 bg-syn-green/10 text-syn-green',
   building: 'border-syn-yellow/40 bg-syn-yellow/10 text-syn-yellow',
+  shipped: 'border-syn-blue/40 bg-syn-blue/10 text-syn-blue',
   archived: 'border-line bg-surface-muted text-content-muted',
 };
 
@@ -22,6 +23,11 @@ function StatusBadge({ status }: { status: Project['status'] }) {
 function ProjectLinks({ project, compact = false }: { project: Project; compact?: boolean }) {
   return (
     <div className="flex flex-wrap gap-2">
+      {!project.live && !project.github && (
+        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-content-muted">
+          <Lock size={12} /> private repo · demo on request
+        </span>
+      )}
       {project.live && (
         <a
           href={project.live}
@@ -142,9 +148,17 @@ function FeaturedProject({ project }: { project: Project }) {
   );
 }
 
-function ProjectCard({ project }: { project: Project }) {
+const ProjectCard = forwardRef<HTMLElement, { project: Project }>(function ProjectCard({ project }, ref) {
   return (
-    <motion.article variants={fadeUp} className="panel panel-hover flex flex-col overflow-hidden">
+    <motion.article
+      ref={ref}
+      layout
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.97 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      className="panel panel-hover flex flex-col overflow-hidden"
+    >
       <div className="panel-header">
         <FolderGit2 size={14} className="text-syn-orange" />
         <span className="text-content-secondary">{project.slug}/</span>
@@ -180,11 +194,23 @@ function ProjectCard({ project }: { project: Project }) {
       </div>
     </motion.article>
   );
-}
+});
+
+const filters = [
+  { id: 'all', label: 'all' },
+  { id: 'ai', label: 'ai-agents' },
+  { id: 'fintech', label: 'fintech' },
+  { id: 'tools', label: 'tools' },
+] as const;
+
+type FilterId = (typeof filters)[number]['id'];
 
 export function Projects() {
+  const [filter, setFilter] = useState<FilterId>('all');
   const featured = projects.filter((p) => p.featured);
   const rest = projects.filter((p) => !p.featured);
+  const shown = rest.filter((p) => filter === 'all' || p.category === filter);
+  const count = (id: FilterId) => rest.filter((p) => id === 'all' || p.category === id).length;
 
   return (
     <Section id="projects" alt>
@@ -192,7 +218,7 @@ export function Projects() {
         index="04"
         command="ls -la ~/projects"
         title="Projects"
-        description="Products I've designed and built end-to-end — from architecture to deployment."
+        description={`${projects.length} products I've designed and built end-to-end — AI agents, fintech systems and tools, from architecture to deployment.`}
       />
 
       <div className="space-y-6">
@@ -200,16 +226,43 @@ export function Projects() {
           <FeaturedProject key={p.slug} project={p} />
         ))}
 
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: '-40px' }}
-          variants={staggerContainer}
-          className="grid gap-6 md:grid-cols-2"
-        >
-          {rest.map((p) => (
-            <ProjectCard key={p.slug} project={p} />
-          ))}
+        <div className="flex flex-wrap items-center gap-2 pt-6" role="tablist" aria-label="Filter projects">
+          <span className="mr-1 font-mono text-xs text-content-muted">$ ls --filter=</span>
+          {filters.map((f) => {
+            const active = filter === f.id;
+            return (
+              <button
+                key={f.id}
+                role="tab"
+                aria-selected={active}
+                onClick={() => setFilter(f.id)}
+                className={`relative rounded-md border px-3 py-1.5 font-mono text-xs transition-colors ${
+                  active
+                    ? 'border-syn-green/50 text-syn-green'
+                    : 'border-line text-content-muted hover:text-content-primary'
+                }`}
+              >
+                {active && (
+                  <motion.span
+                    layoutId="project-filter"
+                    className="absolute inset-0 rounded-md bg-syn-green/10"
+                    transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+                  />
+                )}
+                <span className="relative">
+                  {f.label} <span className="opacity-60">{count(f.id)}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        <motion.div layout className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <AnimatePresence mode="popLayout">
+            {shown.map((p) => (
+              <ProjectCard key={p.slug} project={p} />
+            ))}
+          </AnimatePresence>
         </motion.div>
 
         <motion.a
